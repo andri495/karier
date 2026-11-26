@@ -131,36 +131,20 @@
       "channel": "cash"
     },
     {
+      "id": "42e5157e-eb6a-4ecb-9b4b-c244dccf3722",
+      "kind": "expense",
+      "amount": 20000,
+      "date": "2026-10-01",
+      "description": "air minum",
+      "channel": "cash"
+    },
+    {
       "id": "95b25191-fa6a-4bee-a242-adef0faa540b",
       "kind": "expense",
       "amount": 24000,
       "date": "2026-10-02",
       "description": "Beli kopi Badak 400 gr (pos jaga)",
       "channel": "cash"
-    },
-    {
-      "id": "07d9d9b2-1ee1-4cb9-8019-102c21cb9ee7",
-      "kind": "expense",
-      "amount": 17,
-      "date": "2026-10-29",
-      "description": "gelas 6 cup",
-      "channel": "cash"
-    },
-    {
-      "id": "8317f03e-c659-430c-8dda-a9be94b51539",
-      "kind": "income",
-      "amount": 10000,
-      "date": "2026-10-29",
-      "description": "Uji coba transaksi hapus",
-      "channel": "cash"
-    },
-    {
-      "id": "dc3780a5-e970-4cfd-8d1f-fbbc44778ebb",
-      "kind": "expense",
-      "amount": 20000,
-      "date": "2026-10-29",
-      "description": "galon",
-      "channel": "DANA"
     }
   ],
   "payments": [

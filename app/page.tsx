@@ -124,7 +124,6 @@ export default function HomePage() {
   const [changePwBusy, setChangePwBusy] = useState(false);
 
 
-  const [pendingRestore, setPendingRestore] = useState<State | null>(null);
   const [showBackupModal, setShowBackupModal] = useState(false);
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [restoreError, setRestoreError] = useState("");
@@ -300,22 +299,6 @@ export default function HomePage() {
       if (!res.ok) throw new Error(body.error || "Gagal memuat data.");
       setData(body);
       setError("");
-
-      try {
-        const cachedRaw = localStorage.getItem("karier_cached_state");
-        if (cachedRaw) {
-          const cached = JSON.parse(cachedRaw) as State;
-          const cachedCount = (cached.residents?.length || 0) + (cached.payments?.length || 0) + (cached.entries?.length || 0);
-          const serverCount = (body.residents?.length || 0) + (body.payments?.length || 0) + (body.entries?.length || 0);
-          if (cachedCount > serverCount) {
-            setPendingRestore(cached);
-          } else {
-            localStorage.setItem("karier_cached_state", JSON.stringify(body));
-          }
-        } else {
-          localStorage.setItem("karier_cached_state", JSON.stringify(body));
-        }
-      } catch {}
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat data.");
     }
@@ -335,13 +318,9 @@ export default function HomePage() {
       });
       const body = (await res.json()) as { error?: string; ok?: boolean };
       if (!res.ok) throw new Error(body.error || "Gagal memulihkan cadangan.");
-      setPendingRestore(null);
       setShowBackupModal(false);
       setSuccessMsg("✓ Seluruh data berhasil dipulihkan dan disimpan permanen ke server!");
       setTimeout(() => setSuccessMsg(""), 5000);
-      try {
-        localStorage.setItem("karier_cached_state", JSON.stringify(backupData));
-      } catch {}
       await load();
     } catch (err) {
       setRestoreError(err instanceof Error ? err.message : "Gagal memulihkan cadangan.");
@@ -755,21 +734,6 @@ export default function HomePage() {
       <div className="content">
         <div className="heading"><div><p className="eyebrow">PENCATATAN IURAN RT</p><h1>{tab === "ringkasan" ? "Ringkasan keuangan" : tab === "warga" ? "Iuran warga" : tab === "kas" ? "Buku kas" : tab === "pinjaman" ? "Pinjaman kas" : "Unduh laporan"}</h1><p className="subheading">Posisi akhir bulan berdasarkan transaksi yang tercatat.</p></div><div className="heading-actions"><label className="month-control">Bulan <select aria-label="Pilih bulan laporan" value={month} onChange={e => setMonth(e.target.value)}>{monthOptions.map(m => <option key={m} value={m}>{monthLabel(m)}{m === today().slice(0, 7) ? " (Bulan ini)" : ""}</option>)}</select></label>{month !== today().slice(0, 7) && <button type="button" className="button subtle" style={{ padding: '4px 10px', minHeight: '36px', fontSize: '12px' }} onClick={() => setMonth(today().slice(0, 7))}>Ke Bulan Ini ({monthLabel(today().slice(0, 7))}) →</button>}{tab !== "laporan" && <button className="button primary" onClick={() => open(tab === "pinjaman" ? "loan" : "payment")}><Plus size={17} /> {tab === "pinjaman" ? "Catat pinjaman" : "Catat iuran"}</button>}</div></div>
         {successMsg && <div role="status" style={{ background: '#e8f6f1', color: '#19553f', border: '1px solid #b7e3cf', padding: '12px 16px', borderRadius: '9px', marginBottom: '15px', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}><b>✓</b> {successMsg}</div>}
-        {pendingRestore && (
-          <div role="status" style={{ background: '#fff9e6', color: '#7a5500', border: '1px solid #f0d58a', padding: '12px 16px', borderRadius: '9px', marginBottom: '15px', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-            <div>
-              <strong>⚠️ Cadangan Data Tersedia di Browser:</strong> Terdeteksi riwayat data lokal ({pendingRestore.residents?.length || 0} warga, {pendingRestore.payments?.length || 0} setoran, {pendingRestore.entries?.length || 0} transaksi kas). Ingin memulihkan data Anda kembali ke database server?
-            </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button type="button" className="button primary small" style={{ fontSize: '12px', padding: '4px 10px' }} disabled={restoreBusy} onClick={() => void doRestore(pendingRestore)}>
-                {restoreBusy ? "Memulihkan…" : "Pulihkan ke Database"}
-              </button>
-              <button type="button" className="button subtle small" style={{ fontSize: '12px', padding: '4px 8px' }} onClick={() => setPendingRestore(null)}>
-                Abaikan
-              </button>
-            </div>
-          </div>
-        )}
         {error && !dialog && <div role="alert" className="error-bar">{error} <button onClick={() => void load()}>Coba lagi</button></div>}
         {!data || !result ? <div className="loading">Memuat data rekonsiliasi…</div> : <>
           {tab === "laporan" && <><div className="report-options" role="group" aria-label="Jenis laporan"><button className={reportKind === "ringkas" ? "selected" : ""} onClick={() => setReportKind("ringkas")}>Diagram & saldo kas</button><button className={reportKind === "status" ? "selected" : ""} onClick={() => setReportKind("status")}>Daftar sudah / belum bayar</button><button className={reportKind === "lengkap" ? "selected" : ""} onClick={() => setReportKind("lengkap")}>Laporan lengkap</button><button className={reportKind === "transaksi" ? "selected" : ""} onClick={() => setReportKind("transaksi")}>Semua transaksi kas</button></div><div className="report-actions"><button className="button primary" onClick={downloadReport}><Download size={17} /> Unduh CSV</button><button className="button subtle" onClick={() => window.print()}><Printer size={17} /> Cetak / simpan PDF</button></div>
